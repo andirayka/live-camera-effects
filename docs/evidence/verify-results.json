@@ -1,6 +1,6 @@
 {
   "environment": {
-    "date": "2026-12-25T07:51:21.238Z",
+    "date": "2026-12-25T08:40:22.044Z",
     "device": "sdk_gphone64_arm64 (emulator: true)",
     "screen": "Physical size: 1080x2400",
     "apiLevel": 36,
@@ -16,65 +16,71 @@
   },
   "block": {
     "before": {
-      "shownPerSecond": 9.046378592886876,
-      "droppedPerSecond": 20.276365811642997,
-      "delayMs": 54.80374999996275,
+      "shownPerSecond": 13.646900346089499,
+      "droppedPerSecond": 15.16322260676611,
+      "delayMs": 49.01573785720393,
+      "leastDelayMs": 15.660708000068553,
       "budgetMs": 33.333333333333336
     },
     "modes": {
       "driver-react": {
-        "frames": 15,
+        "frames": 27,
         "effectMoves": 0,
-        "perSecond": 7.383036060062116,
-        "screenshotDifference": 0.6662480299448384,
+        "perSecond": 13.003500373254951,
+        "screenshotDifference": 0,
         "threads": {
-          "javascript": "512209691904",
-          "camera": "514676528384",
-          "ui": "526702190736"
+          "javascript": "530070725888",
+          "camera": "530941625600",
+          "ui": "542982471824"
         }
       },
       "driver-worklet": {
-        "frames": 16,
-        "effectMoves": 15,
-        "perSecond": 7.53669380314241,
-        "screenshotDifference": 42.03102016023115,
+        "frames": 24,
+        "effectMoves": 23,
+        "perSecond": 12.262308903677736,
+        "screenshotDifference": 78.51157243236143,
         "threads": {
-          "javascript": "512209691904",
-          "camera": "514676528384",
-          "ui": "526702190736"
+          "javascript": "530070725888",
+          "camera": "530941625600",
+          "ui": "542982471824"
         }
       }
     },
     "after": {
-      "shownPerSecond": 7.9822021489084864,
-      "droppedPerSecond": 22.468420863594257,
-      "delayMs": 40.4591669999063,
+      "shownPerSecond": 12.976265465359123,
+      "droppedPerSecond": 16.06585248092082,
+      "delayMs": 63.48986257148707,
+      "leastDelayMs": 22.656708000111394,
       "budgetMs": 33.333333333333336
     }
   },
   "backpressure": {
     "normal": {
-      "shownPerSecond": 7.88321820441953,
-      "droppedPerSecond": 21.527249712068716,
-      "delayMs": 63.567625999916345,
+      "shownPerSecond": 11.574625168597738,
+      "droppedPerSecond": 18.144007021045102,
+      "delayMs": 78.29974985719726,
+      "leastDelayMs": 21.863542000064626,
       "budgetMs": 33.333333333333336
     },
     "early": {
-      "shownPerSecond": 5.930793412474761,
-      "droppedPerSecond": 24.035320671608247,
-      "delayMs": 193.84712599986233,
+      "shownPerSecond": 6.448562660281132,
+      "droppedPerSecond": 23.537253710026132,
+      "delayMs": 142.28465916668452,
+      "leastDelayMs": 100.70349900005385,
       "budgetMs": 33.333333333333336
     },
     "later": {
-      "shownPerSecond": 5.653545454157925,
-      "droppedPerSecond": 24.87559999829487,
-      "delayMs": 198.01966700004414,
+      "shownPerSecond": 6.451277701971464,
+      "droppedPerSecond": 23.22459972709727,
+      "delayMs": 109.0923623000388,
+      "leastDelayMs": 92.7716660000151,
       "budgetMs": 33.333333333333336
     },
     "recovered": {
-      "shownPerSecond": 8.074692350230714,
-      "droppedPerSecond": 21.428991237150743,
-      "delayMs": 80.56508400011808,
+      "shownPerSecond": 13.414785564759594,
+      "droppedPerSecond": 15.331183502582393,
+      "delayMs": 57.839196000032,
+      "leastDelayMs": 38.781499000033364,
       "budgetMs": 33.333333333333336
     }
   },
@@ -82,34 +88,39 @@
     "thermal": {
       "width": 576,
       "height": 1280,
-      "match": 0.5223009503107321,
-      "mirrored": 42.8936230248307
+      "match": 0.5071078226458211,
+      "worstTile": 5.144814814814815,
+      "mirrored": 33.48074088008249
     },
     "edge-glow": {
       "width": 576,
       "height": 1280,
-      "match": 1.2445343198729204,
-      "mirrored": 100.35719839478304
+      "match": 0.7513509182621297,
+      "worstTile": 12.826666666666666,
+      "mirrored": 118.14169314159909
     },
     "lens": {
       "width": 576,
       "height": 1280,
-      "match": 0.49973873421954684,
-      "mirrored": 38.559058607139875
+      "match": 0.5197879218571468,
+      "worstTile": 5.430740740740741,
+      "mirrored": 40.362591617200344
     },
     "landscape": {
       "width": 1280,
       "height": 576,
-      "match": 0.9928313447275072,
-      "mirrored": 116.80167687842632
+      "match": 0.7929420617005267,
+      "worstTile": 6.462592592592593,
+      "mirrored": 183.38583145221972
     }
   },
   "lifecycle": {
     "other": "com.android.camera2",
     "back": {
-      "shownPerSecond": 7.764597759435461,
-      "droppedPerSecond": 21.943428450578477,
-      "delayMs": 466.466499999864,
+      "shownPerSecond": 13.64217983135432,
+      "droppedPerSecond": 14.616621247879628,
+      "delayMs": 26.605508600058965,
+      "leastDelayMs": 0,
       "budgetMs": 33.333333333333336
     }
   }

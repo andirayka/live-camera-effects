@@ -1,26 +1,26 @@
-{"date":"2026-12-25T07:51:21.238Z","device":"sdk_gphone64_arm64 (emulator: true)","screen":"Physical size: 1080x2400","apiLevel":36,"build":"release APK, arm64-v8a","versions":{"expo":"58.1.5","react-native":"0.88.2","react-native-vision-camera":"5.2.5","@shopify/react-native-skia":"2.14.0","react-native-worklets":"0.13.3","react-native-reanimated":"4.7.1"}}
+{"date":"2026-12-25T08:40:22.044Z","device":"sdk_gphone64_arm64 (emulator: true)","screen":"Physical size: 1080x2400","apiLevel":36,"build":"release APK, arm64-v8a","versions":{"expo":"58.1.5","react-native":"0.88.2","react-native-vision-camera":"5.2.5","@shopify/react-native-skia":"2.14.0","react-native-worklets":"0.13.3","react-native-reanimated":"4.7.1"}}
 
 1. permission refused, refused permanently, then allowed in the settings
   PASS asked twice, then pointed to the settings, then opened the camera after the grant
 
 2. JavaScript blocked for 2 seconds
-  before: 9.0 frames shown a second (emulator)
-  PASS React state: 15 frames shown, the effect moved 0 times
-  PASS UI thread: 16 frames shown, the effect moved 15 times
-  after: 8.0 frames shown a second (emulator)
+  before: 13.6 frames shown a second (emulator)
+  PASS React state: 27 frames shown, the effect moved 0 times
+  PASS UI thread: 24 frames shown, the effect moved 23 times
+  after: 13.0 frames shown a second (emulator)
 
 3. every frame takes 100 ms longer than the camera allows
-  PASS dropped 24.0 a second, delay stayed at 198 ms, then recovered
+  PASS dropped 23.5 a second, delay stayed at 109 ms, then recovered
 
 4. the saved file against the preview, both read from the screen
-  PASS thermal: 576x1280, difference 0.52 (mirrored 42.89), limit 8 of 255
-  PASS edge-glow: 576x1280, difference 1.24 (mirrored 100.36), limit 8 of 255
-  PASS lens: 576x1280, difference 0.50 (mirrored 38.56), limit 8 of 255
-  PASS landscape: 1280x576, difference 0.99 (mirrored 116.80), limit 8 of 255
+  PASS thermal: 576x1280, difference 0.51 (mirrored 33.48), limit 2 of 255; worst tile 5.14, limit 18
+  PASS edge-glow: 576x1280, difference 0.75 (mirrored 118.14), limit 2 of 255; worst tile 12.83, limit 18
+  PASS lens: 576x1280, difference 0.52 (mirrored 40.36), limit 2 of 255; worst tile 5.43, limit 18
+  PASS landscape: 1280x576, difference 0.79 (mirrored 183.39), limit 2 of 255; worst tile 6.46, limit 18
   NOT TESTED: this emulator has no front camera, so mirroring is covered by unit tests only
 
 5. background, and a camera used by another app
   PASS in the background Android no longer lists the app as a camera client
-  PASS com.android.camera2 used the camera in between; the preview came back at 7.8 a second (emulator)
+  PASS com.android.camera2 used the camera in between; the preview came back at 13.6 a second (emulator)
 
 ALL CHECKS PASSED

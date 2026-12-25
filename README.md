@@ -74,16 +74,15 @@ The emulator needs a back camera. Set `hw.camera.back = emulated` or `virtualsce
 new emulator, open its own camera app once and answer the first question, because one step uses that app.
 
 The last run of `verify:emulator` passed ([output](docs/evidence/verify-emulator.log),
-[numbers](docs/evidence/verify-results.json)). In the 2 second block the effect moved in 15 of 16 frames
+[numbers](docs/evidence/verify-results.json)). In the 2 second block the effect moved in 23 of 24 frames
 with the UI thread driver, and not once with React state. The emulator has no front camera, so mirroring
-is covered by unit tests only. That run was made before the latest changes to the app and to the script.
-The script now asserts that:
+is covered by unit tests only. The script asserts that:
 
 - a refused permission is asked again, and a permanent refusal leads to the settings;
 - during a 2 second block, frames keep coming at 70% or more of the earlier rate, the effect moves
   in 90% of them with the UI thread driver, and at most once with React state;
 - the app's JavaScript log has a hole during the block, and two screenshots taken inside it differ;
-- with 100 ms of extra work per frame, more frames are dropped than before, and the delay stays under
+- with 100 ms of extra work per frame, more frames are dropped than before, and the average delay stays under
   500 ms instead of growing;
 - the saved file and the preview differ by at most 2 of 255 per colour channel on average, and by at
   most 18 in the worst 60 pixel square, for each effect and in landscape, while a mirrored comparison

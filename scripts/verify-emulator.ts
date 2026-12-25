@@ -36,14 +36,17 @@ async function measure(ms: number) {
     const fresh = entries('stats').slice(known);
     const first = fresh[0];
     const last = fresh.at(-1);
-    return first && last && last.sensorMs - first.sensorMs >= ms ? { first, last } : undefined;
+    return first && last && last.sensorMs - first.sensorMs >= ms ? { fresh, first, last } : undefined;
   }, 30_000);
-  const { first, last } = pair;
+  const { fresh, first, last } = pair;
   const seconds = (last.sensorMs - first.sensorMs) / 1000;
+  const delays = fresh.map((entry) => entry.delayMs as number);
   return {
     shownPerSecond: (last.shown - first.shown) / seconds,
     droppedPerSecond: (last.dropped - first.dropped) / seconds,
-    delayMs: last.delayMs as number,
+    // A busy emulator shows single frames anywhere from 20 to 200 ms late.
+    delayMs: delays.reduce((sum, delay) => sum + delay, 0) / delays.length,
+    leastDelayMs: Math.min(...delays),
     budgetMs: last.budgetMs as number,
   };
 }
@@ -145,7 +148,7 @@ async function backpressure() {
   await sleep(1000);
   const early = await measure(3000);
   // Compared with `normal`, because a slow emulator drops most frames even without the extra work.
-  assert.ok(early.delayMs > normal.delayMs + 50, `the extra work must show in the delay: ${normal.delayMs} to ${early.delayMs} ms`);
+  assert.ok(early.leastDelayMs > normal.leastDelayMs + 30, `the extra work must delay every frame: at least ${normal.leastDelayMs}, then ${early.leastDelayMs} ms`);
   // The extra work comes after the mailbox, so a queue there would fall seconds behind and drop nothing.
   assert.ok(early.delayMs < 500, `frames are ${early.delayMs} ms late, so they are waiting in a queue`);
   assert.ok(early.shownPerSecond < normal.shownPerSecond * 0.9, 'fewer frames can be shown');
