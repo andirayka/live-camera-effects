@@ -35,11 +35,10 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
   const [shared] = useState(() => ({
     mailbox: createSynchronizable<Frame | null>(null),
     closed: createSynchronizable(false),
-    slowFrames: createSynchronizable(false),
     jsBlocked: createSynchronizable(false),
     cameraThread: createSynchronizable(''),
   }));
-  const { mailbox, closed, slowFrames, jsBlocked, cameraThread } = shared;
+  const { mailbox, closed, jsBlocked, cameraThread } = shared;
 
   // These live on the UI thread.
   const picture = useSharedValue<SkImage | null>(null);
@@ -50,6 +49,7 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
   const sweeping = useSharedValue(true);
   const shutter = useSharedValue(false);
   const frozen = useSharedValue(false);
+  const slowFrames = useSharedValue(false);
   const budgetMs = useSharedValue(1000 / TARGET_FPS);
   const stats = useSharedValue(emptyStats());
   const report = useSharedValue(emptyReport());
@@ -60,13 +60,8 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
   const onFrame = useCallback((frame: Frame) => {
     'worklet';
     if (cameraThread.getDirty() === '') cameraThread.setBlocking(getCurrentThreadId());
-    if (slowFrames.getBlocking()) {
-      // Stands in for heavy work per frame, such as a model that is too slow for the camera.
-      const end = performance.now() + SLOW_FRAME_MS;
-      while (performance.now() < end);
-    }
     putFrame(mailbox, closed, frame);
-  }, [cameraThread, closed, mailbox, slowFrames]);
+  }, [cameraThread, closed, mailbox]);
 
   const output = useFrameOutput({
     targetResolution: RESOLUTION,
@@ -83,6 +78,12 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
     try {
       const size = canvasSize.value;
       if (!running.value || frozen.value || size.width === 0) return;
+      if (slowFrames.value) {
+        // Stands in for a slow GPU. It must be here, after the mailbox: on the camera thread it would
+        // slow the camera down as well, and a queue in place of the mailbox could never fill up.
+        const end = performance.now() + SLOW_FRAME_MS;
+        while (performance.now() < end);
+      }
       if (gpu.value !== null && (gpu.value.preview.width() !== size.width || gpu.value.preview.height() !== size.height)) {
         releaseGpu(gpu.value); // the screen was turned
         gpu.value = null;
@@ -130,7 +131,7 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
     }
   }, [
     budgetMs, canvasSize, effect, frozen, gpu, input, jsBlocked, mailbox, onCameraEvent, onPhoto,
-    picture, report, running, shutter, stats, sweeping, uiThread,
+    picture, report, running, shutter, slowFrames, stats, sweeping, uiThread,
   ]);
   useFrameCallback(drawNewestFrame);
 

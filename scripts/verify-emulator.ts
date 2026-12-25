@@ -142,11 +142,14 @@ async function backpressure() {
   await waitFor('slow readings', () => entries('stats').at(-1)?.slow === true);
   await sleep(1000);
   const early = await measure(3000);
+  // Compared with `normal`, because a slow emulator drops most frames even without the extra work.
+  assert.ok(early.delayMs > normal.delayMs + 50, `the extra work must show in the delay: ${normal.delayMs} to ${early.delayMs} ms`);
+  // The extra work comes after the mailbox, so a queue there would fall seconds behind and drop nothing.
+  assert.ok(early.delayMs < 500, `frames are ${early.delayMs} ms late, so they are waiting in a queue`);
+  assert.ok(early.shownPerSecond < normal.shownPerSecond * 0.9, 'fewer frames can be shown');
+  assert.ok(early.droppedPerSecond > normal.droppedPerSecond + 1, 'the surplus must be dropped');
   const later = await measure(5000);
   save('4-slow');
-  assert.ok(early.shownPerSecond < 10.5, 'at 100 ms a frame, at most 10 a second can be shown');
-  assert.ok(early.droppedPerSecond > normal.droppedPerSecond + 2, 'the surplus must be dropped');
-  // A queue would fall further behind with every frame, by seconds after this long.
   assert.ok(later.delayMs < 500 && later.delayMs < early.delayMs + 200, `delay grew from ${early.delayMs} to ${later.delayMs} ms`);
   tap(slow);
   await waitFor('normal readings', () => entries('stats').at(-1)?.slow === false);

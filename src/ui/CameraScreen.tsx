@@ -119,7 +119,7 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
     setSweep(!sweep);
   };
   const toggleSlow = () => {
-    camera.slowFrames.setBlocking(!slow);
+    camera.slowFrames.value = !slow;
     setSlow(!slow);
   };
 
