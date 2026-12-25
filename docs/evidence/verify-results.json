@@ -1,0 +1,116 @@
+{
+  "environment": {
+    "date": "2026-12-25T07:51:21.238Z",
+    "device": "sdk_gphone64_arm64 (emulator: true)",
+    "screen": "Physical size: 1080x2400",
+    "apiLevel": 36,
+    "build": "release APK, arm64-v8a",
+    "versions": {
+      "expo": "58.1.5",
+      "react-native": "0.88.2",
+      "react-native-vision-camera": "5.2.5",
+      "@shopify/react-native-skia": "2.14.0",
+      "react-native-worklets": "0.13.3",
+      "react-native-reanimated": "4.7.1"
+    }
+  },
+  "block": {
+    "before": {
+      "shownPerSecond": 9.046378592886876,
+      "droppedPerSecond": 20.276365811642997,
+      "delayMs": 54.80374999996275,
+      "budgetMs": 33.333333333333336
+    },
+    "modes": {
+      "driver-react": {
+        "frames": 15,
+        "effectMoves": 0,
+        "perSecond": 7.383036060062116,
+        "screenshotDifference": 0.6662480299448384,
+        "threads": {
+          "javascript": "512209691904",
+          "camera": "514676528384",
+          "ui": "526702190736"
+        }
+      },
+      "driver-worklet": {
+        "frames": 16,
+        "effectMoves": 15,
+        "perSecond": 7.53669380314241,
+        "screenshotDifference": 42.03102016023115,
+        "threads": {
+          "javascript": "512209691904",
+          "camera": "514676528384",
+          "ui": "526702190736"
+        }
+      }
+    },
+    "after": {
+      "shownPerSecond": 7.9822021489084864,
+      "droppedPerSecond": 22.468420863594257,
+      "delayMs": 40.4591669999063,
+      "budgetMs": 33.333333333333336
+    }
+  },
+  "backpressure": {
+    "normal": {
+      "shownPerSecond": 7.88321820441953,
+      "droppedPerSecond": 21.527249712068716,
+      "delayMs": 63.567625999916345,
+      "budgetMs": 33.333333333333336
+    },
+    "early": {
+      "shownPerSecond": 5.930793412474761,
+      "droppedPerSecond": 24.035320671608247,
+      "delayMs": 193.84712599986233,
+      "budgetMs": 33.333333333333336
+    },
+    "later": {
+      "shownPerSecond": 5.653545454157925,
+      "droppedPerSecond": 24.87559999829487,
+      "delayMs": 198.01966700004414,
+      "budgetMs": 33.333333333333336
+    },
+    "recovered": {
+      "shownPerSecond": 8.074692350230714,
+      "droppedPerSecond": 21.428991237150743,
+      "delayMs": 80.56508400011808,
+      "budgetMs": 33.333333333333336
+    }
+  },
+  "photos": {
+    "thermal": {
+      "width": 576,
+      "height": 1280,
+      "match": 0.5223009503107321,
+      "mirrored": 42.8936230248307
+    },
+    "edge-glow": {
+      "width": 576,
+      "height": 1280,
+      "match": 1.2445343198729204,
+      "mirrored": 100.35719839478304
+    },
+    "lens": {
+      "width": 576,
+      "height": 1280,
+      "match": 0.49973873421954684,
+      "mirrored": 38.559058607139875
+    },
+    "landscape": {
+      "width": 1280,
+      "height": 576,
+      "match": 0.9928313447275072,
+      "mirrored": 116.80167687842632
+    }
+  },
+  "lifecycle": {
+    "other": "com.android.camera2",
+    "back": {
+      "shownPerSecond": 7.764597759435461,
+      "droppedPerSecond": 21.943428450578477,
+      "delayMs": 466.466499999864,
+      "budgetMs": 33.333333333333336
+    }
+  }
+}

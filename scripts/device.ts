@@ -10,6 +10,13 @@ const BIG = 64 * 1024 * 1024;
 export const adb = (...args: string[]) =>
   execFileSync('adb', ['-s', DEVICE, ...args], { encoding: 'utf8', maxBuffer: BIG, stdio: ['ignore', 'pipe', 'pipe'] });
 export const screenshot = () => execFileSync('adb', ['-s', DEVICE, 'exec-out', 'screencap', '-p'], { maxBuffer: BIG });
+/** Reads what `screencap` writes without -p: 16 bytes of header, then RGBA. Much faster on the device than PNG. */
+export function pullRaw(path: string) {
+  const raw = pull(path);
+  const picture = new PNG({ width: raw.readUInt32LE(0), height: raw.readUInt32LE(4) });
+  raw.copy(picture.data, 0, 16);
+  return PNG.sync.write(picture);
+}
 export const pull = (path: string) => execFileSync('adb', ['-s', DEVICE, 'exec-out', 'cat', path], { maxBuffer: BIG });
 export const launch = () => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
 

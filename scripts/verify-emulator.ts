@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
-  adb, APP, cameraClients, cameraCount, clearLog, difference, entries, find, launch, nodes, pull, screenshot, tap, waitAndTap, waitFor,
+  adb, APP, cameraClients, cameraCount, clearLog, difference, entries, find, launch, nodes, pullRaw, screenshot, tap, waitAndTap, waitFor,
 } from './device.ts';
 import type { Box, Entry, Node } from './device.ts';
 
@@ -22,7 +22,7 @@ const log = (line: string) => {
   appendFileSync(LOG, line + '\n');
 };
 const results: Record<string, unknown> = {};
-const save = (name: string, picture = screenshot()) => writeFileSync(`docs/screenshots/${name}.png`, picture);
+const save = (name: string, picture: Buffer = screenshot()) => writeFileSync(`docs/screenshots/${name}.png`, picture);
 
 const lastScreen = () => entries('screen').at(-1)?.is as string | undefined;
 const toScreen = (name: string) => waitFor(`the app to report "${name}"`, () => lastScreen() === name);
@@ -74,15 +74,15 @@ async function permission() {
 async function block(buttons: Node[]) {
   const known = entries('block').length;
   tap(find('block', buttons));
-  await sleep(500);
-  const [a, b] = ['/data/local/tmp/lce-a.png', '/data/local/tmp/lce-b.png'];
-  const times = adb('shell', `date +%s%3N; screencap -p ${a}; screencap -p ${b}; date +%s%3N`).trim().split(/\s+/).map(Number);
+  // Pictures for about 3 seconds, each with its own times. Only those from inside the block count.
+  const shots = adb('shell', 'for i in 1 2 3 4 5 6 7 8 9; do f=/data/local/tmp/lce-$i.raw; s=$(date +%s%3N); screencap $f; echo $f $s $(date +%s%3N); sleep 0.25; done')
+    .trim().split('\n').map((line) => line.trim().split(' ')).map(([file, from, to]) => ({ file: file!, from: Number(from), to: Number(to) }));
   const report = await waitFor('the block report', () => entries('block')[known]);
-  const pictures = [pull(a), pull(b)] as const;
-  adb('shell', 'rm', a, b);
   const start = report.at - report.blockedMs;
-  assert.ok(times[0]! >= start && times[1]! <= report.at,
-    `the screenshots (${times.join(' to ')}) must fall inside the block (${start} to ${report.at}); the emulator may be too slow`);
+  const inside = shots.filter((s) => s.from >= start && s.to <= report.at);
+  assert.ok(inside.length >= 2, `only ${inside.length} of ${shots.length} screenshots fell inside the block; the emulator may be too slow`);
+  const pictures = [pullRaw(inside[0]!.file), pullRaw(inside.at(-1)!.file)] as const;
+  adb('shell', 'rm /data/local/tmp/lce-*.raw');
   return { report, pictures };
 }
 
@@ -164,6 +164,7 @@ async function photo(name: string, effect: number) {
   await sleep(700);
   tap(find('shutter', all));
   const saved = await waitFor('the saved photo', () => entries('photo')[known]);
+  assert.ok(saved.bytes > 1000, `the app reported a file of ${saved.bytes} bytes`);
   const review = await waitFor('the review buttons', () => {
     const now = nodes();
     return now.some((n) => n.id === 'show-file') ? now : undefined;

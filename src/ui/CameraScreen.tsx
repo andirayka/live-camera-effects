@@ -48,9 +48,9 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
   const [showFile, setShowFile] = useState(false);
   const naiveDriver = useRef<NaiveHandle>(null);
 
-  const onPhoto = useCallback((picture: SkImage) => {
+  const onPhoto = useCallback(async (picture: SkImage) => {
     try {
-      const saved = savePhoto(picture);
+      const saved = await savePhoto(picture);
       log('photo', saved);
       setPhoto(saved);
     } catch (error) {

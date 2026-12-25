@@ -1,12 +1,16 @@
 # Live camera effects
 
-Status: built and unit tested. The emulator and phone checks have not been run yet.
+Status: built, unit tested, and checked on an Android 16 emulator. Nothing has run on a phone yet.
 
 A React Native camera app often freezes when JavaScript is busy, because each frame passes through
 the JavaScript thread on its way to the screen. This app draws three shader effects on every camera
 frame without that thread, and saves a photo that matches the preview. Android only.
 
-There is no screenshot yet: the emulator check takes them.
+| JavaScript blocked, preview still running | Edge glow, saved photo | Lens, saved photo |
+| --- | --- | --- |
+| ![The preview while JavaScript is blocked](docs/screenshots/3-block-ui-thread.png) | ![A saved photo with edge glow](docs/screenshots/5-photo-edge-glow.png) | ![A saved photo with the lens](docs/screenshots/5-photo-lens.png) |
+
+The house is the emulator's built-in camera scene.
 
 ## What you can try
 
@@ -66,9 +70,13 @@ DEVICE=emulator-5554 npm run verify:emulator
 ```
 
 The emulator needs a back camera. Set `hw.camera.back = emulated` or `virtualscene` in the AVD's
-`config.ini`, or start it with `-camera-back emulated`. The script stops at once if there is none.
+`config.ini`, or start it with `-camera-back emulated`. The script stops at once if there is none. On a
+new emulator, open its own camera app once and answer the first question, because one step uses that app.
 
-`verify:emulator` is written but has not been run. It asserts that:
+The last run of `verify:emulator` passed ([output](docs/evidence/verify-emulator.log),
+[numbers](docs/evidence/verify-results.json)). In the 2 second block the effect moved in 15 of 16 frames
+with the UI thread driver, and not once with React state. The emulator has no front camera, so mirroring
+is covered by unit tests only. The script asserts that:
 
 - a refused permission is asked again, and a permanent refusal leads to the settings;
 - during a 2 second block, frames keep coming at 70% or more of the earlier rate, the effect moves

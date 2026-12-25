@@ -8,7 +8,7 @@ See [`useCameraEffects.ts`](../src/ui/useCameraEffects.ts).
 **2. How do you know JavaScript is not involved?**
 "Block JS" keeps that thread busy for 2 seconds, and the draw loop on the UI thread counts frames
 meanwhile. The report includes the thread ids. The emulator check also looks for a hole in the
-JavaScript log. That check has not been run yet. See [`blockReport.ts`](../src/core/blockReport.ts).
+JavaScript log. It passed on an emulator, not yet on a phone. See [`blockReport.ts`](../src/core/blockReport.ts).
 
 **3. Why is `jsBlocked` not a shared value?**
 A shared value set from JavaScript is sent later, when the current task ends. Here the task is the
