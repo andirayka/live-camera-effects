@@ -171,7 +171,7 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
           }}
         >
           <Canvas style={StyleSheet.absoluteFill}>
-            <SkiaImage image={camera.picture} rect={rect} fit="fill" />
+            <SkiaImage image={camera.picture} rect={rect} fit="contain" />
           </Canvas>
         </View>
       </GestureDetector>
@@ -179,7 +179,7 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
 
       {photo !== null ? (
         <>
-          {showFile && <Image testID="saved-file" source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" fadeDuration={0} />}
+          {showFile && <Image testID="saved-file" source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} resizeMode="contain" fadeDuration={0} />}
           <View testID="panel" style={panel}>
             <Text style={styles.heading}>{showFile ? 'Saved file' : 'Preview, held'}</Text>
             <Text style={styles.note}>{photo.width} x {photo.height} px, {Math.round(photo.bytes / 1024)} KB</Text>
