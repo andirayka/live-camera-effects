@@ -2,9 +2,9 @@
 
 Status: built, unit tested, and checked on an Android 16 emulator. Nothing has run on a phone yet.
 
-A React Native camera app often freezes when JavaScript is busy, because each frame passes through
-the JavaScript thread on its way to the screen. This app draws three shader effects on every camera
-frame without that thread, and saves a photo that matches the preview. Android only.
+Vision Camera's ready-made Skia view passes each finished frame through the JavaScript thread, so a
+busy thread can hold up its preview. This app draws three shader effects on every camera frame
+without that thread, and saves a photo that matches the preview. Android only.
 
 | JavaScript blocked, preview still running | Edge glow, saved photo | Lens, saved photo |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ The house is the emulator's built-in camera scene.
 | Slider | Changes a shader value while the camera runs. |
 | Block JS | Keeps the JavaScript thread busy for 2 seconds, then reports what the UI thread drew meanwhile. |
 | UI thread / React state | The same effect value, driven two ways. With React state it should stop during the block. |
-| Slow | Adds 100 ms of work to each frame, so that frames must be dropped. |
+| Slow | Adds 100 ms of work on the UI thread to each frame, like a slow GPU, so that frames must be dropped. Touches lag too. |
 | Photo | Holds the preview, saves the photo, and lets you switch between the preview and the saved file. |
 
 ## How it works
@@ -76,15 +76,18 @@ new emulator, open its own camera app once and answer the first question, becaus
 The last run of `verify:emulator` passed ([output](docs/evidence/verify-emulator.log),
 [numbers](docs/evidence/verify-results.json)). In the 2 second block the effect moved in 15 of 16 frames
 with the UI thread driver, and not once with React state. The emulator has no front camera, so mirroring
-is covered by unit tests only. The script asserts that:
+is covered by unit tests only. That run was made before the latest changes to the app and to the script.
+The script now asserts that:
 
 - a refused permission is asked again, and a permanent refusal leads to the settings;
 - during a 2 second block, frames keep coming at 70% or more of the earlier rate, the effect moves
   in 90% of them with the UI thread driver, and at most once with React state;
 - the app's JavaScript log has a hole during the block, and two screenshots taken inside it differ;
-- with 100 ms of extra work, frames are dropped and the delay stays under 500 ms instead of growing;
-- the saved file and the preview differ by at most 8 of 255 per colour channel, for each effect and
-  in landscape, while a mirrored comparison exceeds that limit;
+- with 100 ms of extra work per frame, more frames are dropped than before, and the delay stays under
+  500 ms instead of growing;
+- the saved file and the preview differ by at most 2 of 255 per colour channel on average, and by at
+  most 18 in the worst 60 pixel square, for each effect and in landscape, while a mirrored comparison
+  exceeds the first limit;
 - Android no longer lists the app as a camera client in the background, and the preview returns
   after another app has used the camera.
 
@@ -114,6 +117,8 @@ adb logcat -s ReactNativeJS:V | grep LCE     # counters twice a second, and one 
 
 - The shader pass runs on the UI thread, and that thread waits for the GPU. On a slow GPU this can
   make touches and scrolling stutter. It has not been measured.
+- The JavaScript thread reports that the app went to the background. If it is busy at that moment, the
+  camera and the GPU memory are given back only when it is free again: up to 2 seconds with Block JS.
 - The dropped count assumes a steady camera. If a phone lowers its frame rate in dim light, the
   missing frames are counted as dropped.
 - The photo has the resolution of the video frame (target 1280x720 before the crop), not of the sensor.
