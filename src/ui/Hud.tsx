@@ -14,7 +14,7 @@ export function Hud({ stats, budgetMs, slow }: Props) {
     const timer = setInterval(() => {
       const now = stats.value;
       setShownStats(now);
-      log('stats', { shown: now.shown, dropped: now.dropped, late: now.late, delayMs: now.delayMs, budgetMs: budgetMs.value, slow });
+      log('stats', { shown: now.shown, dropped: now.dropped, late: now.late, delayMs: now.delayMs, sensorMs: now.lastSensorMs, budgetMs: budgetMs.value, slow });
     }, 500);
     return () => clearInterval(timer);
   }, [budgetMs, slow, stats]);

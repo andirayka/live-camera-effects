@@ -1,7 +1,7 @@
 import { Canvas, Image as SkiaImage } from '@shopify/react-native-skia';
 import type { SkImage } from '@shopify/react-native-skia';
 import { useCallback, useRef, useState } from 'react';
-import { Image, PixelRatio, StyleSheet, Text, View } from 'react-native';
+import { Image, PixelRatio, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,6 +32,12 @@ type Props = {
 
 export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props) {
   const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  const panel = [
+    styles.panel,
+    window.width > window.height ? styles.side : styles.bottom,
+    { paddingBottom: insets.bottom + 16, paddingRight: insets.right + 16 },
+  ];
   const [effect, setEffect] = useState(1);
   const [naive, setNaive] = useState(false);
   const [sweep, setSweep] = useState(true);
@@ -174,7 +180,7 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
       {photo !== null ? (
         <>
           {showFile && <Image testID="saved-file" source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" fadeDuration={0} />}
-          <View style={[styles.panel, { paddingBottom: insets.bottom + 16 }]}>
+          <View testID="panel" style={panel}>
             <Text style={styles.heading}>{showFile ? 'Saved file' : 'Preview, held'}</Text>
             <Text style={styles.note}>{photo.width} x {photo.height} px, {Math.round(photo.bytes / 1024)} KB</Text>
             <View style={styles.row}>
@@ -195,7 +201,7 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
               </Text>
             )}
           </View>
-          <View style={[styles.panel, { paddingBottom: insets.bottom + 16 }]}>
+          <View testID="panel" style={panel}>
             <View style={styles.row}>
               {EFFECTS.map(({ name }, index) => (
                 <Button key={name} id={`effect-${index}`} label={name} on={index === effect} onPress={() => pickEffect(index)} />
@@ -231,7 +237,9 @@ const styles = StyleSheet.create({
   top: { position: 'absolute', gap: 10, alignItems: 'flex-start' },
   blocked: { color: COLORS.onAccent, backgroundColor: COLORS.warning, fontSize: 24, fontWeight: '800', borderRadius: 14, overflow: 'hidden', paddingHorizontal: 16, paddingVertical: 8 },
   result: { color: COLORS.text, backgroundColor: COLORS.panel, fontSize: 22, lineHeight: 30, fontWeight: '700', borderRadius: 14, overflow: 'hidden', paddingHorizontal: 16, paddingVertical: 10 },
-  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: 12, paddingHorizontal: 16, paddingTop: 16, backgroundColor: COLORS.panel },
+  panel: { position: 'absolute', right: 0, bottom: 0, gap: 12, paddingLeft: 16, paddingTop: 16, backgroundColor: COLORS.panel },
+  bottom: { left: 0 },
+  side: { top: 0, width: 400, justifyContent: 'center' },
   row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   heading: { color: COLORS.text, fontSize: 28, fontWeight: '800' },
   note: { color: COLORS.quiet, fontSize: 18 },
