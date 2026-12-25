@@ -26,11 +26,12 @@ const BLOCK_MS = 2000;
 type Props = {
   device: CameraDevice;
   isActive: boolean;
+  running: boolean;
   onCameraEvent: (event: CameraEvent, detail?: string) => void;
   onFlip?: () => void;
 };
 
-export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props) {
+export function CameraScreen({ device, isActive, running, onCameraEvent, onFlip }: Props) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const panel = [
@@ -45,6 +46,8 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
   const [blocked, setBlocked] = useState(false);
   const [result, setResult] = useState<{ report: BlockReport; naive: boolean } | null>(null);
   const [photo, setPhoto] = useState<SavedPhoto | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [showFile, setShowFile] = useState(false);
   const naiveDriver = useRef<NaiveHandle>(null);
 
@@ -54,9 +57,11 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
       log('photo', saved);
       setPhoto(saved);
     } catch (error) {
-      onCameraEvent('failed', `The photo was not saved. ${String(error)}`);
+      log('photoFailed', { detail: String(error) });
+      setPhotoError(String(error));
     }
-  }, [onCameraEvent]);
+    setSaving(false);
+  }, []);
 
   const camera = useCameraEffects({ device, isActive, onCameraEvent, onPhoto });
   const { input, sweeping } = camera;
@@ -146,15 +151,18 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
 
   const closePhoto = () => {
     setPhoto(null);
+    setPhotoError(null);
     setShowFile(false);
     camera.unfreeze();
   };
 
   // Going to the background releases the frozen picture, so close the photo with it.
-  if (!isActive && photo !== null) {
+  if (!isActive && (photo !== null || photoError !== null)) {
     setPhoto(null);
+    setPhotoError(null);
     setShowFile(false);
   }
+  if (!running && saving) setSaving(false); // a photo that was not taken yet is cancelled
 
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -177,7 +185,15 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
       </GestureDetector>
       {naive && <NaiveDriver ref={naiveDriver} input={input} sweeping={sweep} />}
 
-      {photo !== null ? (
+      {photoError !== null ? (
+        <View testID="panel" style={panel}>
+          <Text style={styles.heading}>The photo was not saved</Text>
+          <Text style={styles.note}>{photoError}</Text>
+          <View style={styles.row}>
+            <Button id="close-photo" label="Done" onPress={closePhoto} />
+          </View>
+        </View>
+      ) : photo !== null ? (
         <>
           {showFile && <Image testID="saved-file" source={{ uri: photo.uri }} style={StyleSheet.absoluteFill} resizeMode="contain" fadeDuration={0} />}
           <View testID="panel" style={panel}>
@@ -224,7 +240,7 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
               <Button id="sweep" label="Sweep" on={sweep} onPress={toggleSweep} />
               <Button id="slow" label="Slow" on={slow} onPress={toggleSlow} />
               {onFlip && <Button id="flip" label="Flip" onPress={onFlip} />}
-              <Button id="shutter" label="Photo" on onPress={() => { camera.shutter.value = true; }} />
+              <Button id="shutter" label="Photo" on disabled={saving || !running} onPress={() => { setSaving(true); camera.shutter.value = true; }} />
             </View>
           </View>
         </>

@@ -164,9 +164,10 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
     scheduleOnUI(() => {
       'worklet';
       stats.value = resumeStats(stats.value);
+      shutter.value = false; // a second tap that came while the picture was held
       frozen.value = false;
     });
-  }, [frozen, stats]);
+  }, [frozen, shutter, stats]);
 
   // ---- JavaScript thread: starting, stopping and errors only ----
   useCamera({
@@ -181,8 +182,17 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
     },
     onStarted: () => onCameraEvent('started'),
     onStopped: () => onCameraEvent('stopped'),
-    onInterruptionStarted: () => onCameraEvent('interrupted'),
-    onInterruptionEnded: () => onCameraEvent('interruptionEnded'),
+    onInterruptionStarted: () => {
+      shutter.value = false; // otherwise the photo would be taken whenever the camera comes back
+      onCameraEvent('interrupted');
+    },
+    onInterruptionEnded: () => {
+      scheduleOnUI(() => {
+        'worklet';
+        stats.value = resumeStats(stats.value);
+      });
+      onCameraEvent('interruptionEnded');
+    },
     onError: (error) => onCameraEvent('failed', error.message),
   });
   const orientation = useOrientation('interface') ?? 'up';

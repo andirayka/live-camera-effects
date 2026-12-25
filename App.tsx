@@ -35,6 +35,11 @@ export default function App() {
   const screen = screenFor(status, device !== undefined, health);
   useEffect(() => log('screen', { is: screen }), [screen]);
 
+  const flip = () => {
+    setPosition(position === 'back' ? 'front' : 'back');
+    send('stopped'); // the old camera's screen is gone, so nobody else reports this
+  };
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
@@ -44,8 +49,9 @@ export default function App() {
             key={device.id}
             device={device}
             isActive={shouldRun(status, appState, health)}
+            running={health === 'running'}
             onCameraEvent={onCameraEvent}
-            onFlip={back && front ? () => setPosition(position === 'back' ? 'front' : 'back') : undefined}
+            onFlip={back && front ? flip : undefined}
           />
         )}
         {screen === 'askPermission' && (
