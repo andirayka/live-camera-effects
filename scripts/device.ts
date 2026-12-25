@@ -102,19 +102,30 @@ export const cameraCount = () => Number(adb('shell', 'dumpsys', 'media.camera').
 
 // ---- pictures ----
 
-/** Mean difference per colour channel, 0 to 255, inside `area`. `flip` compares with a mirror image. */
-export function difference(a: Buffer, b: Buffer, area: Box, flip = false): number {
+const TILE = 60;
+/** What is left over at the end belongs to the last full tile: a sliver of two pixels proves nothing. */
+const tileOf = (at: number, from: number, to: number) => Math.min(Math.floor((at - from) / TILE), Math.max(0, Math.floor((to - from) / TILE) - 1));
+
+/**
+ * Mean difference per colour channel, 0 to 255, inside `area`, and the same for its worst square of
+ * 60 pixels, where a local fault is not averaged away. `flip` compares with a mirror image.
+ */
+export function difference(a: Buffer, b: Buffer, area: Box, flip = false): { mean: number; worstTile: number } {
   const [p, q] = [PNG.sync.read(a), PNG.sync.read(b)];
   if (p.width !== q.width || p.height !== q.height) throw new Error('the pictures differ in size');
-  let total = 0;
-  let count = 0;
+  const tiles = new Map<string, { total: number; count: number }>();
   for (let y = area.top; y < area.bottom; y += 2) {
     for (let x = area.left; x < area.right; x += 2) {
       const i = (y * p.width + x) * 4;
       const j = (y * q.width + (flip ? area.left + area.right - 1 - x : x)) * 4;
-      for (let c = 0; c < 3; c++) total += Math.abs(p.data[i + c]! - q.data[j + c]!);
-      count += 3;
+      const key = `${tileOf(x, area.left, area.right)},${tileOf(y, area.top, area.bottom)}`;
+      const tile = tiles.get(key) ?? { total: 0, count: 0 };
+      for (let c = 0; c < 3; c++) tile.total += Math.abs(p.data[i + c]! - q.data[j + c]!);
+      tile.count += 3;
+      tiles.set(key, tile);
     }
   }
-  return total / count;
+  const all = [...tiles.values()];
+  const sum = (key: 'total' | 'count') => all.reduce((n, tile) => n + tile[key], 0);
+  return { mean: sum('total') / sum('count'), worstTile: Math.max(...all.map((t) => t.total / t.count)) };
 }

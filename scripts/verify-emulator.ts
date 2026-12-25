@@ -11,7 +11,9 @@ import type { Box, Entry, Node } from './device.ts';
 const APK = process.env.APK ?? 'android/app/build/outputs/apk/release/app-release.apk';
 const LOG = 'docs/evidence/verify-emulator.log';
 /** Of 255 per colour channel. The photo is a JPEG at camera resolution, scaled up to the screen. */
-const PHOTO_TOLERANCE = 8;
+const PHOTO_TOLERANCE = 2;
+/** For the worst 60 pixel square. Scaling up blurs sharp edges, which gives up to about 14; a shift of 5 pixels gives over 20. */
+const TILE_TOLERANCE = 18;
 
 mkdirSync('docs/evidence', { recursive: true });
 mkdirSync('docs/screenshots', { recursive: true });
@@ -115,7 +117,7 @@ async function blocking() {
     const span = report.lastSensorMs - report.firstSensorMs;
     assert.ok(span > 1600, `frames came during only ${span.toFixed(0)} ms of the block`);
     assert.ok(frameRate(report) > before.shownPerSecond * 0.7, `the preview slowed to ${frameRate(report).toFixed(1)} a second`);
-    const changed = difference(pictures[0], pictures[1], picture);
+    const changed = difference(pictures[0], pictures[1], picture).mean;
     if (naive) {
       assert.ok(report.effectMoves <= 1, `React state must not move the effect while blocked, it moved ${report.effectMoves} times`);
     } else {
@@ -189,16 +191,17 @@ async function photo(name: string, effect: number) {
     left: 0, top: Math.round(height * (landscape ? 0.12 : 0.06)),
     right: landscape ? panel.left : width, bottom: landscape ? Math.round(height * 0.94) : panel.top,
   };
-  const match = difference(held, file, area);
-  const mirrored = difference(held, file, area, true);
-  assert.ok(match <= PHOTO_TOLERANCE, `photo and preview differ by ${match.toFixed(2)} of 255`);
+  const { mean: match, worstTile } = difference(held, file, area);
+  const mirrored = difference(held, file, area, true).mean;
+  assert.ok(match <= PHOTO_TOLERANCE, `photo and preview differ by ${match.toFixed(2)} of 255 on average`);
+  assert.ok(worstTile <= TILE_TOLERANCE, `photo and preview differ by ${worstTile.toFixed(2)} of 255 in one place`);
   // Without this, a flat grey picture would pass as well.
   assert.ok(mirrored > PHOTO_TOLERANCE, `the scene is too symmetric to prove anything: mirrored it differs by ${mirrored.toFixed(2)}`);
   save(`5-photo-${name}`, file);
-  log(`  PASS ${name}: ${saved.width}x${saved.height}, difference ${match.toFixed(2)} (mirrored ${mirrored.toFixed(2)}), limit ${PHOTO_TOLERANCE} of 255`);
+  log(`  PASS ${name}: ${saved.width}x${saved.height}, difference ${match.toFixed(2)} (mirrored ${mirrored.toFixed(2)}), limit ${PHOTO_TOLERANCE} of 255; worst tile ${worstTile.toFixed(2)}, limit ${TILE_TOLERANCE}`);
   tap(find('close-photo', review));
   await measure(1000); // the preview must move again
-  return { width: saved.width, height: saved.height, match, mirrored };
+  return { width: saved.width, height: saved.height, match, worstTile, mirrored };
 }
 
 async function photos() {
