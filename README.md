@@ -116,6 +116,8 @@ adb logcat -s ReactNativeJS:V | grep LCE     # counters twice a second, and one 
 
 - The shader pass runs on the UI thread, and that thread waits for the GPU. On a slow GPU this can
   make touches and scrolling stutter. It has not been measured.
+- Leaving the app while a photo is being saved and coming straight back can show the photo panel over
+  a live preview. Found by reading the code; not reproduced or fixed.
 - The JavaScript thread reports that the app went to the background. If it is busy at that moment, the
   camera and the GPU memory are given back only when it is free again: up to 2 seconds with Block JS.
 - The dropped count assumes a steady camera. If a phone lowers its frame rate in dim light, the
