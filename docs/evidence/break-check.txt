@@ -1,0 +1,55 @@
+Each break was made in a copy of the code, the tests were run, and the copy was thrown away.
+Date: 2026-12-25. Node v25.9.0.
+
+== mirror before turning, so it flips top and bottom (src/core/geometry.ts)
+-  m = [-m[0]!, -m[1]!, upright.width - m[2]!, m[3]!, m[4]!, m[5]!]
++  m = [m[0]!, m[1]!, m[2]!, -m[3]!, -m[4]!, upright.height - m[5]!]
+✖ down, mirrored: the point lands where the upright picture has it (0.08225ms)
+ℹ fail 5
+✖ left, mirrored: the point lands where the upright picture has it (0.072291ms)
+✖ mirroring moves the block to the other side (268.040083ms)
+ℹ pass 40
+✖ right, mirrored: the point lands where the upright picture has it (0.074625ms)
+✖ up, mirrored: the point lands where the upright picture has it (0.403875ms)
+
+== swap left and right turns (src/core/geometry.ts)
+-  if (source.orientation === 'left') m = [0, -1, h, 1, 0, 0];
++  if (source.orientation === 'left') m = [0, 1, 0, -1, 0, w];
+✖ a taller output fills the height and crops the sides equally (0.392417ms)
+✖ before the line the picture is the camera, turned the right way (380.706291ms)
+ℹ fail 5
+✖ left, mirrored: the point lands where the upright picture has it (0.081959ms)
+✖ left: the point lands where the upright picture has it (0.41575ms)
+✖ mirroring moves the block to the other side (158.117542ms)
+ℹ pass 40
+
+== forget that a quarter turn swaps width and height (src/core/geometry.ts)
+-  ? { width: source.height, height: source.width }
++  ? { width: source.width, height: source.height }
+✖ a quarter turn swaps width and height, a half turn does not (1.229ms)
+✖ a taller output fills the height and crops the sides equally (2.094375ms)
+✖ before the line the picture is the camera, turned the right way (173.004209ms)
+ℹ fail 7
+✖ left, mirrored: the point lands where the upright picture has it (0.060959ms)
+✖ mirroring moves the block to the other side (110.665666ms)
+ℹ pass 38
+✖ right, mirrored: the point lands where the upright picture has it (0.798958ms)
+✖ the photo has the shape of the preview at camera resolution (0.17875ms)
+
+== measure the edge in pixels, not as a share of the size (src/core/shader.ts)
+-  float d = size.x * 0.004;
++  float d = 8.0;
+✖ effect 1: the photo matches the preview at another size (1464.939417ms)
+ℹ fail 1
+ℹ pass 44
+
+== count a pause as dropped frames (src/core/frameStats.ts)
+-  return { ...stats, lastSensorMs: -1, clockOffsetMs: Infinity, delayMs: 0 };
++  return { ...stats };
+ℹ fail 1
+ℹ pass 44
+✖ time in the background is not counted as dropped frames (0.814ms)
+
+== unchanged code
+ℹ pass 45
+ℹ fail 0

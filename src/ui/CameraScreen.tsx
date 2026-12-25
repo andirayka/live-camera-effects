@@ -59,7 +59,7 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
   }, [onCameraEvent]);
 
   const camera = useCameraEffects({ device, isActive, onCameraEvent, onPhoto });
-  const { input } = camera;
+  const { input, sweeping } = camera;
 
   // The canvas is measured in dp; the GPU surface has one pixel per screen pixel.
   const canvasDp = useSharedValue({ width: 0, height: 0 });
@@ -80,7 +80,7 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
     minDistance: 0,
     onBegin: () => {
       'worklet';
-      camera.sweeping.value = false;
+      sweeping.value = false;
       scheduleOnRN(stopSweep);
     },
     onUpdate: (event) => {
@@ -110,12 +110,12 @@ export function CameraScreen({ device, isActive, onCameraEvent, onFlip }: Props)
   };
   const pickDriver = (nextNaive: boolean) => {
     naiveOnUI.value = nextNaive;
-    camera.sweeping.value = sweep && !nextNaive; // the naive driver runs its own sweep
+    sweeping.value = sweep && !nextNaive; // the naive driver runs its own sweep
     setNaive(nextNaive);
     setResult(null);
   };
   const toggleSweep = () => {
-    camera.sweeping.value = !sweep && !naive;
+    sweeping.value = !sweep && !naive;
     setSweep(!sweep);
   };
   const toggleSlow = () => {
