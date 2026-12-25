@@ -39,6 +39,10 @@ export default function App() {
     setPosition(position === 'back' ? 'front' : 'back');
     send('stopped'); // the old camera's screen is gone, so nobody else reports this
   };
+  // Closing the question without an answer also counts as "denied", but then Android does ask again.
+  const askOrOpenSettings = async () => {
+    if (!(await requestPermission())) await Linking.openSettings();
+  };
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -62,8 +66,8 @@ export default function App() {
         )}
         {screen === 'openSettings' && (
           <MessageScreen
-            id="settings" title="The camera is off" body="Android will not ask again. Turn the camera on in the settings, under Permissions, then come back."
-            action={{ label: 'Open settings', onPress: () => void Linking.openSettings() }}
+            id="settings" title="The camera is off" body="The effects need the camera. If Android does not ask you again, the settings open: turn the camera on there, under Permissions, then come back."
+            action={{ label: 'Allow camera', onPress: () => void askOrOpenSettings() }}
           />
         )}
         {screen === 'noCamera' && <MessageScreen id="no-camera" title="No camera found" body="This device does not report a camera." />}
