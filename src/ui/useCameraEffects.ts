@@ -34,11 +34,12 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
   // scheduled update. A Synchronizable is shared memory with a lock.
   const [shared] = useState(() => ({
     mailbox: createSynchronizable<Frame | null>(null),
+    closed: createSynchronizable(false),
     slowFrames: createSynchronizable(false),
     jsBlocked: createSynchronizable(false),
     cameraThread: createSynchronizable(''),
   }));
-  const { mailbox, slowFrames, jsBlocked, cameraThread } = shared;
+  const { mailbox, closed, slowFrames, jsBlocked, cameraThread } = shared;
 
   // These live on the UI thread.
   const picture = useSharedValue<SkImage | null>(null);
@@ -64,8 +65,8 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
       const end = performance.now() + SLOW_FRAME_MS;
       while (performance.now() < end);
     }
-    putFrame(mailbox, frame);
-  }, [cameraThread, mailbox, slowFrames]);
+    putFrame(mailbox, closed, frame);
+  }, [cameraThread, closed, mailbox, slowFrames]);
 
   const output = useFrameOutput({
     targetResolution: RESOLUTION,
@@ -137,7 +138,7 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
     if (!isActive) return undefined;
     scheduleOnUI(() => {
       'worklet';
-      takeFrame(mailbox)?.dispose(); // a frame from before the pause is out of date
+      closed.setBlocking(false);
       stats.value = resumeStats(stats.value);
       running.value = true;
     });
@@ -146,6 +147,7 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
       scheduleOnUI(() => {
         'worklet';
         running.value = false;
+        closed.setBlocking(true);
         takeFrame(mailbox)?.dispose();
         picture.value?.dispose();
         picture.value = null;
@@ -155,7 +157,7 @@ export function useCameraEffects({ device, isActive, onCameraEvent, onPhoto }: O
         shutter.value = false;
       });
     };
-  }, [frozen, gpu, isActive, mailbox, picture, running, shutter, stats]);
+  }, [closed, frozen, gpu, isActive, mailbox, picture, running, shutter, stats]);
 
   const unfreeze = useCallback(() => {
     scheduleOnUI(() => {
