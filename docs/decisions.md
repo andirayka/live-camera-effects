@@ -21,8 +21,8 @@ repeat what these two libraries maintain.
 
 ## 2. A one-frame mailbox that the UI thread empties
 
-A worklet on the camera thread may not call `scheduleOnUI`; the Worklets documentation limits that
-to the experimental Bundle Mode. So the camera thread writes the frame to a `Synchronizable`
+A worklet on the camera thread may not call `scheduleOnUI`; the Worklets source allows that only
+in apps with its optional Bundle Mode on. So the camera thread writes the frame to a `Synchronizable`
 (shared memory with a lock), and the UI thread looks there on every screen refresh.
 
 It cannot become a queue. CameraX runs with `KEEP_ONLY_LATEST` and delivers the next frame only

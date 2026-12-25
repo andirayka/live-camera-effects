@@ -2,7 +2,7 @@ import type { Frame } from 'react-native-vision-camera';
 import type { Synchronizable } from 'react-native-worklets';
 
 // The camera thread cannot call the UI thread: scheduleOnUI from a worker runtime needs the
-// experimental Bundle Mode. It could go through the JavaScript thread, but then a busy JavaScript
+// optional Bundle Mode. It could go through the JavaScript thread, but then a busy JavaScript
 // thread would stop the preview. So the camera thread leaves its frame here, and the UI thread
 // looks for one on every screen refresh. It holds one frame. There is no queue.
 export type FrameMailbox = Synchronizable<Frame | null>;
